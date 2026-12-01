@@ -47,7 +47,7 @@ En `assets/js/menu.js`:
   - Cobertura de chocolate en el vaso: $3.000, máximo 1. Es `independiente: true`: no cuenta para los límites de los demás (se puede pedir con cualquier combinación). En "Así va tu vaso" se dibuja chorreando por las paredes del vaso; en el juego no aparece.
   - Campos opcionales de cada topping: `corto` (nombre en la tarjeta), `detalle` (texto bajo el nombre en el detalle) e `independiente`.
   - Se pueden pedir Chocoramo, Piazza y Oreo a la vez (una porción de cada uno), y la cobertura con cualquier combinación.
-- `HM_MENU`: productos del menú (Fresas con crema, Paveé, Galletas y Mini donas). Campos principales:
+- `HM_MENU`: productos del menú (Fresas con crema, Paveé, Galletas, Cookie New York y Mini donas). Campos principales:
   - `tamanos`: con precio y, opcional, `detalle` ("Mediana", "7 mini donitas") y `encargo: true`.
   - `adiciones`: nombre del grupo de toppings que acepta (el cliente suma porciones con + y −; el modal bloquea lo que no cumple los límites y explica por qué).
   - `destacado: true`: tarjeta ancha, con la foto al lado en computador (hoy, Fresas con crema).
