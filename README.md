@@ -47,7 +47,7 @@ En `assets/js/menu.js`:
   - Cobertura de chocolate en el vaso: $3.000, máximo 1. Es `independiente: true`: no cuenta para los límites de los demás (se puede pedir con cualquier combinación). En "Así va tu vaso" se dibuja chorreando por las paredes del vaso; en el juego no aparece.
   - Campos opcionales de cada topping: `corto` (nombre en la tarjeta), `detalle` (texto bajo el nombre en el detalle) e `independiente`.
   - Se pueden pedir Chocoramo, Piazza y Oreo a la vez (una porción de cada uno), y la cobertura con cualquier combinación.
-- `HM_MENU`: productos del menú (Fresas con crema, Paveé, Galletas y Mini donas). Campos principales:
+- `HM_MENU`: productos del menú (Fresas con crema, Paveé, Galletas, Cookie New York y Mini donas). Campos principales:
   - `tamanos`: con precio y, opcional, `detalle` ("Mediana", "7 mini donitas") y `encargo: true`.
   - `adiciones`: nombre del grupo de toppings que acepta (el cliente suma porciones con + y −; el modal bloquea lo que no cumple los límites y explica por qué).
   - `destacado: true`: tarjeta ancha, con la foto al lado en computador (hoy, Fresas con crema).
@@ -60,7 +60,7 @@ En `assets/js/menu.js`:
   - `posicion` (opcional, producto o tamaño): encuadre de la foto, ej. `"center 70%"`, para que el producto no se corte en los marcos más bajos (en celular las fotos van cuadradas).
   - `fotoNota` (opcional): texto sobre la foto, por ejemplo qué topping sale (Paveé: "Foto: con topping de Untable de Milo"; la opción Leche Klim muestra su propia foto).
   - `galeria` (opcional, en el producto, un tamaño o una opción, junto a `imagen`): `[{ imagen, posicion }]` con fotos extra; en el detalle salen miniaturas para pasar de una a otra (ej. Paveé con Oreo: de lado y desde arriba). La tarjeta del menú muestra siempre la foto del producto.
-  - Mini donas usan la foto real del vaso de 12 onz con tapa de domo (`mini-donas.webp`, original en `assets/img/originales/mini-donas-vaso.jpg`). El dibujo `donas` sigue disponible en `illustrations.js` por si se quiere volver a usar.
+  - Mini donas vienen en dos tamaños: Vaso x4 (4 mini donitas, $8.500, foto `mini-donas-x4.webp`) y Vaso 12 onz (7 mini donitas, $15.000). La tarjeta usa la foto real del vaso de 12 onz con tapa de domo (`mini-donas.webp`, original en `assets/img/originales/mini-donas-vaso.jpg`); en el detalle la foto cambia con el tamaño. El dibujo `donas` sigue disponible en `illustrations.js` por si se quiere volver a usar.
   - `encargo: true`: todo el producto se hace por encargo.
   - `nombreCompleto` (opcional): nombre para el carrito y WhatsApp si el de la tarjeta es corto.
   - `notaPlaceholder`: texto de ejemplo para la nota del producto.

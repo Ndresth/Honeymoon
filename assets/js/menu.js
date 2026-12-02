@@ -108,10 +108,24 @@ window.HM_ADICIONES = {
       posicion: "center 62%"
     },
     {
+      id: "cookie-new-york",
+      nombre: "Cookie New York",
+      nombreCompleto: "Cookie New York relleno de chocolate",
+      descripcion: "🍪Cookie New York rellena de chocolate, con chips de chocolate por todas partes. ¡120 g de puro sabor en cada mordisco!",
+      tamanos: [{ id: "unidad", nombre: "Unidad 120 g", detalle: "Relleno de chocolate", precio: 10000 }],
+      imagen: "assets/img/cookie-new-york.webp", // foto desde arriba
+      posicion: "center 52%",
+      galeria: [{ imagen: "assets/img/cookie-new-york-relleno.webp", posicion: "center 56%" }] // partidas, con el relleno
+    },
+    {
       id: "mini-donas",
       nombre: "Mini donas",
-      descripcion: "🍩Vaso de 12 onz con 7 mini donitas cubiertas de chocolate y chispitas de colores. ¡Un antojo dulce y divertido, perfecto para cualquier momento del día!",
-      tamanos: [{ id: "vaso", nombre: "Vaso 12 onz", detalle: "7 mini donitas", precio: 15000 }],
+      descripcion: "🍩Mini donitas cubiertas de chocolate y chispitas de colores, en vaso de 4 o en vaso de 12 onz con 7. ¡Un antojo dulce y divertido, perfecto para cualquier momento del día!",
+      // Cada tamaño tiene su foto: en el detalle cambia al elegirlo
+      tamanos: [
+        { id: "x4", nombre: "Vaso x4", detalle: "4 mini donitas", precio: 8500, imagen: "assets/img/mini-donas-x4.webp", posicion: "center 50%" },
+        { id: "vaso", nombre: "Vaso 12 onz", detalle: "7 mini donitas", precio: 15000, imagen: "assets/img/mini-donas.webp", posicion: "center 80%" }
+      ],
       imagen: "assets/img/mini-donas.webp", // foto real del vaso de 12 onz con tapa de domo
       posicion: "center 80%"
     }
