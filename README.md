@@ -60,7 +60,7 @@ En `assets/js/menu.js`:
   - `posicion` (opcional, producto o tamaño): encuadre de la foto, ej. `"center 70%"`, para que el producto no se corte en los marcos más bajos (en celular las fotos van cuadradas).
   - `fotoNota` (opcional): texto sobre la foto, por ejemplo qué topping sale (Paveé: "Foto: con topping de Untable de Milo"; la opción Leche Klim muestra su propia foto).
   - `galeria` (opcional, en el producto, un tamaño o una opción, junto a `imagen`): `[{ imagen, posicion }]` con fotos extra; en el detalle salen miniaturas para pasar de una a otra (ej. Paveé con Oreo: de lado y desde arriba). La tarjeta del menú muestra siempre la foto del producto.
-  - Mini donas usan la foto real del vaso de 12 onz con tapa de domo (`mini-donas.webp`, original en `assets/img/originales/mini-donas-vaso.jpg`). El dibujo `donas` sigue disponible en `illustrations.js` por si se quiere volver a usar.
+  - Mini donas vienen en dos tamaños: Vaso x4 (4 mini donitas, $8.500, foto `mini-donas-x4.webp`) y Vaso 12 onz (7 mini donitas, $15.000). La tarjeta usa la foto real del vaso de 12 onz con tapa de domo (`mini-donas.webp`, original en `assets/img/originales/mini-donas-vaso.jpg`); en el detalle la foto cambia con el tamaño. El dibujo `donas` sigue disponible en `illustrations.js` por si se quiere volver a usar.
   - `encargo: true`: todo el producto se hace por encargo.
   - `nombreCompleto` (opcional): nombre para el carrito y WhatsApp si el de la tarjeta es corto.
   - `notaPlaceholder`: texto de ejemplo para la nota del producto.
