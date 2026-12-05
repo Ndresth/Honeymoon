@@ -536,6 +536,8 @@ export function montar(escenario) {
   const cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
   cam.position.set(0, .9, 12.5);
   cam.lookAt(0, 0, 0);
+  cam.updateMatrixWorld();
+  const DCAM = cam.position.length(), camDir = cam.getWorldDirection(new THREE.Vector3());
   const mundo = new THREE.Group();
   escena.add(mundo);
 
@@ -545,11 +547,16 @@ export function montar(escenario) {
   const rndFase = azar(3);
   const objs = CATALOGO.map((d, i) => {
     const raiz = d.crear();
-    const sombra = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }));
+    // Silueta real del modelo (para choques y toques): elipse con el medio ancho y el medio alto.
+    // Los que giran sin parar usan el mayor entre x y z como ancho.
+    const caja = new THREE.Box3().setFromObject(raiz), tam = caja.getSize(new THREE.Vector3());
+    const centro = caja.getCenter(new THREE.Vector3());
+    const ra = (d.gira ? Math.max(tam.x, tam.z) : tam.x) / 2, rb = tam.y / 2;
+    const sombra =new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mancha, transparent: true, depthWrite: false }));
     sombra.rotation.x = -Math.PI / 2;
     mundo.add(raiz, sombra);
     const o = {
-      ...d, raiz, sombra, i,
+      ...d, raiz, sombra, i, centro, ra, rb, pv: new THREE.Vector3(), px: 0, py: 0, ps: 1, pe: 1,
       casa: new THREE.Vector3(...d.lugar), pos: new THREE.Vector3(...d.lugar), vel: new THREE.Vector3(),
       rot: new THREE.Vector3(), giro: new THREE.Vector3(), escala: reducido() ? 1 : 0, escVel: 0, escMeta: 1,
       fase: rndFase() * Math.PI * 2, sentido: i % 2 ? -1 : 1, agarrado: false, objetivo: new THREE.Vector3(), aparece: i * .11,
@@ -592,15 +599,18 @@ export function montar(escenario) {
     ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
     ray.setFromCamera(ndc, cam);
   }
+  // El puntero toca un postre si cae dentro de su silueta (elipse) a la profundidad del postre
   function elegir() {
     let mejor = null, dmin = Infinity;
+    mundo.updateMatrixWorld();
     for (const o of objs) {
-      const c = o.raiz.getWorldPosition(tmp);
-      const rr = o.radio * o.esc * kEsc * .9;
-      if (ray.ray.distanceSqToPoint(c) < rr * rr) {
-        const d = c.distanceTo(ray.ray.origin);
-        if (d < dmin) { dmin = d; mejor = o; }
-      }
+      if (o.aparece > 0) continue;
+      const c = o.raiz.localToWorld(tmp.copy(o.centro));
+      plano.setFromNormalAndCoplanarPoint(camDir, c);
+      if (!ray.ray.intersectPlane(plano, hit)) continue;
+      c.applyMatrix4(cam.matrixWorldInverse); hit.applyMatrix4(cam.matrixWorldInverse);
+      const e = o.raiz.scale.x, dx = (hit.x - c.x) / (o.ra * e), dy = (hit.y - c.y) / (o.rb * e);
+      if (dx * dx + dy * dy < 1 && -c.z < dmin) { dmin = -c.z; mejor = o; }
     }
     return mejor;
   }
@@ -706,6 +716,7 @@ export function montar(escenario) {
 
   /* Física: resortes, lanzamientos y choques */
   const K = 26, C = 4.2, KR = 30, CR = 5.5;
+  const vista = new THREE.Matrix4(), volver = new THREE.Matrix3(), euler = new THREE.Euler(), dir = new THREE.Vector3();
   const angulo = (a) => Math.atan2(Math.sin(a), Math.cos(a)); // diferencia de ángulos entre -π y π
   let tiempo = 0, energia = 1;
   function paso(dt) {
@@ -755,19 +766,34 @@ export function montar(escenario) {
       if (o.gira && !quieto) o.rot.y += .35 * o.sentido * dt;
       energia += o.vel.lengthSq() + o.giro.lengthSq() + Math.abs(o.escVel) + Math.abs(meta - o.escala);
     }
-    // Choques entre postres (esferas suaves)
+    // Choques entre postres en el plano de la pantalla: si se ven tocándose, chocan,
+    // aunque uno esté más adelante que otro. Cada uno conserva su profundidad.
+    mundo.updateMatrixWorld();
+    vista.multiplyMatrices(cam.matrixWorldInverse, mundo.matrixWorld);
+    volver.setFromMatrix4(vista).transpose(); // de la pantalla al espacio de la escena
+    for (const o of objs) {
+      const e = Math.max(0, o.escala) * o.esc * kEsc;
+      o.pv.copy(o.centro).multiplyScalar(e).applyEuler(euler.set(o.rot.x, o.rot.y, o.rot.z)).add(o.pos).applyMatrix4(vista);
+      o.ps = DCAM / Math.max(1, -o.pv.z); // perspectiva: lo lejano se ve más chico
+      o.px = o.pv.x * o.ps; o.py = o.pv.y * o.ps; o.pe = e * o.ps * .96;
+    }
+    // Radio de la elipse en la dirección (nx, ny)
+    const radioHacia = (o, nx, ny) => o.ra * o.rb * o.pe / Math.hypot(o.rb * nx, o.ra * ny);
     for (let a = 0; a < objs.length; a++) for (let b = a + 1; b < objs.length; b++) {
       const A = objs[a], B = objs[b];
       if (A.aparece > 0 || B.aparece > 0) continue;
-      const d = tmp.copy(B.pos).sub(A.pos), dist = d.length() || 1e-3;
-      const minD = (A.radio * A.esc + B.radio * B.esc) * kEsc * .78;
+      const dx = B.px - A.px, dy = B.py - A.py, dist = Math.hypot(dx, dy) || 1e-3;
+      const nx = dx / dist, ny = dy / dist;
+      const minD = radioHacia(A, nx, ny) + radioHacia(B, nx, ny);
       if (dist >= minD) continue;
-      d.divideScalar(dist);
+      const d = dir.set(nx, ny, 0).applyMatrix3(volver);
       const solape = minD - dist;
       const wa = A.agarrado ? 0 : B.agarrado ? 1 : .5, wb = 1 - wa;
-      A.pos.addScaledVector(d, -solape * wa);
-      B.pos.addScaledVector(d, solape * wb);
-      const rel = B.vel.clone().sub(A.vel).dot(d);
+      A.pos.addScaledVector(d, -solape * wa / A.ps);
+      B.pos.addScaledVector(d, solape * wb / B.ps);
+      A.px -= nx * solape * wa; A.py -= ny * solape * wa;
+      B.px += nx * solape * wb; B.py += ny * solape * wb;
+      const rel = B.vel.dot(d) - A.vel.dot(d);
       if (rel < 0) {
         const j = -1.6 * rel;
         if (!A.agarrado) A.vel.addScaledVector(d, -j * wa);
@@ -796,7 +822,9 @@ export function montar(escenario) {
     if (!vivo) return;
     const dt = Math.min(1 / 30, Math.max(0, (t - ultimo) / 1000) || 1 / 60);
     ultimo = t;
-    paso(dt);
+    // Pasos cortos (120 por segundo) para que un lanzamiento rápido no atraviese a otro postre
+    const pasos = Math.max(1, Math.ceil(dt * 120));
+    for (let i = 0; i < pasos; i++) paso(dt / pasos);
     renderer.render(escena, cam);
     const sigue = !reducido() || toque || energia > 1e-4 || objs.some((o) => o.aparece > 0);
     if (sigue) pedirCuadro();
