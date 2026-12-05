@@ -22,7 +22,7 @@ function azar(semilla) {
   return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 }
 
-/* ---------- Sombreado toon ---------- */
+/* ---------- Sombreado ---------- */
 const TOON_V = `
 varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vCol;
 void main(){
@@ -39,6 +39,8 @@ void main(){
   #endif
   gl_Position = projectionMatrix * mv;
 }`;
+// Sombreado 3D suave (estilo "clay" de Spline): degradado de luz, luz de cielo y piso,
+// relleno cálido, brillo pequeño con caída suave y luz de borde. Sin manchas planas.
 const TOON_F = `
 uniform vec3 uColor; uniform vec3 uShade; uniform float uSpec; uniform float uOpacity;
 uniform sampler2D uMap; uniform float uHasMap; uniform float uAlphaTest;
@@ -46,17 +48,25 @@ varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vCol;
 void main(){
   vec3 V = normalize(vV);
   vec3 n = normalize(vN); n = faceforward(n, -V, n);
-  vec3 L = normalize(vec3(-0.45, 0.72, 0.55));
   vec4 base = vec4(uColor * vCol, 1.0);
   if (uHasMap > 0.5) { base = texture2D(uMap, vUv); if (base.a < uAlphaTest) discard; }
-  float ndl = dot(n, L);
-  vec3 col = mix(base.rgb * uShade, base.rgb, smoothstep(0.0, 0.06, ndl));
-  col = mix(col, min(base.rgb * 1.12 + 0.015, vec3(1.0)), smoothstep(0.62, 0.68, ndl) * 0.7);
-  float sp = smoothstep(0.955, 0.97, dot(n, normalize(L + V))) * uSpec;
-  col = mix(col, vec3(1.0), sp * 0.8);
-  float fr = 1.0 - max(dot(n, V), 0.0);
-  float rim = smoothstep(0.72, 0.76, fr) * smoothstep(0.0, 0.25, dot(n, normalize(vec3(-0.6, 0.6, 0.0))));
-  col = mix(col, vec3(1.0), rim * 0.28);
+  vec3 L = normalize(vec3(-0.45, 0.72, 0.55));
+  vec3 L2 = normalize(vec3(0.75, 0.1, 0.45));
+  // Luz principal envolvente (half-lambert): pasa de luz a sombra en degradado
+  float d = clamp(dot(n, L) * 0.5 + 0.5, 0.0, 1.0);
+  d = d * d;
+  // Luz de cielo (arriba, blanca) y de piso (abajo, ciruela): da volumen
+  vec3 amb = mix(uShade * 0.55, vec3(1.0, 0.97, 1.0), n.y * 0.5 + 0.5);
+  vec3 col = base.rgb * (amb * 0.42 + d * 0.78);
+  col += base.rgb * vec3(1.0, 0.93, 0.95) * max(dot(n, L2), 0.0) * 0.14;
+  // Brillo: pequeño y suave (más pulido = más chico y fuerte)
+  float gloss = mix(10.0, 110.0, uSpec);
+  float ks = uSpec * uSpec * 0.6;
+  float nh = max(dot(n, normalize(L + V)), 0.0);
+  col += vec3(1.0) * pow(nh, gloss) * ks * smoothstep(0.0, 0.2, dot(n, L));
+  // Luz de borde lila
+  float fr = pow(1.0 - max(dot(n, V), 0.0), 3.0);
+  col += vec3(1.0, 0.9, 1.0) * fr * (0.1 + 0.18 * d);
   gl_FragColor = vec4(col, base.a * uOpacity);
   #include <colorspace_fragment>
 }`;
@@ -65,11 +75,10 @@ varying vec3 vN; varying vec3 vV; varying vec2 vUv; varying vec3 vCol;
 void main(){
   vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n;
   vec3 V = normalize(vV);
-  float fr = 1.0 - abs(dot(n, V));
-  float a = 0.04 + smoothstep(0.62, 0.9, fr) * 0.45;
+  float fr = pow(1.0 - abs(dot(n, V)), 2.5);
   vec3 L = normalize(vec3(-0.45, 0.72, 0.55));
-  float sp = smoothstep(0.93, 0.95, dot(n, normalize(L + V)));
-  gl_FragColor = vec4(vec3(1.0), min(1.0, a + sp * 0.6));
+  float sp = pow(max(dot(n, normalize(L + V)), 0.0), 140.0);
+  gl_FragColor = vec4(vec3(1.0), clamp(0.03 + fr * 0.5 + sp * 0.75, 0.0, 1.0));
   #include <colorspace_fragment>
 }`;
 const CONTORNO_V = `
@@ -192,27 +201,39 @@ function instancias(geo, mat, lista) {
 function hony() {
   const g = new THREE.Group();
   const PS = perfil([[0, 1.25], [.5, 1.2], [.92, .98], [1.2, .62], [1.3, .3], [1.24, .12], [1.02, .05], [.6, .03], [0, .03]], 36);
-  g.add(new THREE.Mesh(new THREE.LatheGeometry(PS, 48), toon("#c48ebf", { brillo: 1 })));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(PS, 48), toon("#c48ebf", { brillo: .75 })));
   const puntos = [[1.1, .2, .2], [.95, -1, .17], [.75, 1.3, .16], [.5, .6, .13], [.6, -.4, .12], [1.15, 2.4, .18], [.9, -2.2, .15], [.35, -1.6, .11], [1.15, -2.9, .14]];
-  g.add(instancias(new THREE.SphereGeometry(.2, 12, 6).scale(1, 1, .3), toon("#fff8fd", { brillo: 1 }),
-    puntos.map(([y, phi, t]) => { const r = sobreSuperficie(PS, y, phi); return { pos: r.pos.addScaledVector(r.nrm, -.01), nrm: r.nrm, esc: [t / .2, t / .2, 1] }; })));
+  // Puntos blancos en relieve (domos), no calcomanías planas
+  g.add(instancias(new THREE.SphereGeometry(.2, 18, 10).scale(1, 1, .42), toon("#fff8fd", { brillo: .55 }),
+    puntos.map(([y, phi, t]) => { const r = sobreSuperficie(PS, y, phi); return { pos: r.pos.addScaledVector(r.nrm, .004), nrm: r.nrm, esc: [t / .2, t / .2, 1] }; })));
   const PC = perfil([[0, -1], [.5, -1], [.7, -.88], [.78, -.45], [.73, -.02], [.62, .08], [0, .08]], 28);
-  g.add(new THREE.Mesh(new THREE.LatheGeometry(PC, 40), toon("#fff1e2")));
+  g.add(new THREE.Mesh(new THREE.LatheGeometry(PC, 40), toon("#fff1e2", { brillo: .3 })));
   const enCara = (x, y, sobre = 0) => { const r = radioEn(PC, y); return new THREE.Vector3(x, y, Math.sqrt(Math.max(0, r * r - x * x)) + sobre); };
-  const ciruela = toon("#4a1f48", { brillo: 1 });
+  const ciruela = toon("#4a1f48", { brillo: .6 });
   for (const s of [-1, 1]) {
     const ojo = new THREE.Mesh(new THREE.TorusGeometry(.1, .028, 8, 24, Math.PI), ciruela);
     ojo.position.copy(enCara(.25 * s, -.34, .005)); ojo.lookAt(ojo.position.clone().add(new THREE.Vector3(.3 * s, 0, 1)));
     ojo.userData.sinContorno = true; g.add(ojo);
     const mej = new THREE.Mesh(new THREE.SphereGeometry(.11, 16, 10).scale(1.2, .6, .25), toon("#ff8fb0", { opacidad: .55 }));
     mej.position.copy(enCara(.43 * s, -.5)); mej.lookAt(mej.position.clone().add(new THREE.Vector3(.6 * s, 0, 1))); g.add(mej);
-    const brazo = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .2, 6, 14), toon("#fff1e2"));
+    const brazo = new THREE.Mesh(new THREE.CapsuleGeometry(.12, .2, 6, 14), toon("#fff1e2", { brillo: .3 }));
     brazo.position.set(.82 * s, -.62, .12); brazo.rotation.z = .7 * s; g.add(brazo);
   }
-  const boca = new THREE.Mesh(new THREE.CircleGeometry(.11, 20, Math.PI, Math.PI), toon("#b5305a"));
-  boca.position.copy(enCara(0, -.5, .01)); boca.userData.sinContorno = true; g.add(boca);
+  // Boca 3D: media lenteja con el borde de arriba recto y la lengua adentro
+  const bg = new THREE.SphereGeometry(.11, 24, 12);
+  const bp = bg.attributes.position;
+  for (let i = 0; i < bp.count; i++) { const y = bp.getY(i); if (y > 0) bp.setY(i, y * .12); }
+  bg.scale(1, .95, .38);
+  bg.computeVertexNormals();
+  const boca = new THREE.Mesh(bg, toon("#9e2a4e", { brillo: .5 }));
+  const lengua = new THREE.Mesh(new THREE.SphereGeometry(.055, 16, 8).scale(1.1, .55, .5), toon("#ff7d9f", { brillo: .4 }));
+  lengua.position.set(0, -.055, .018);
+  boca.add(lengua);
+  const pBoca = enCara(0, -.47, -.012);
+  boca.position.copy(pBoca); boca.lookAt(pBoca.clone().add(new THREE.Vector3(0, .05, 1)));
+  boca.userData.sinContorno = true; lengua.userData.sinContorno = true; g.add(boca);
   g.position.y = -.1;
-  contornear(g, .03);
+  contornear(g, .025);
   return envolver(g);
 }
 
@@ -235,7 +256,7 @@ function fresa() {
   }
   geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
-  g.add(new THREE.Mesh(geo, toon("#ffffff", { brillo: 1, vertexColors: true })));
+  g.add(new THREE.Mesh(geo, toon("#ffffff", { brillo: .8, vertexColors: true })));
   const sem = [];
   for (let i = 0; i < 90; i++) {
     const y = -1.06 + (.05 + .84 * (i + .5) / 90) * 1.78, phi = i * 2.39996;
@@ -262,7 +283,7 @@ function fresa() {
   }
   const tallo = new THREE.CatmullRomCurve3([new THREE.Vector3(0, .82, 0), new THREE.Vector3(.02, 1.08, .01), new THREE.Vector3(.12, 1.3, .05)]);
   g.add(new THREE.Mesh(new THREE.TubeGeometry(tallo, 12, .055, 8), verde));
-  contornear(g, .035);
+  contornear(g, .028);
   fresaBase = g;
   return g.clone();
 }
@@ -288,10 +309,11 @@ function vaso() {
       const pos = new THREE.Vector3(Math.sin(phi) * r, y + .05 * Math.sin(i * 2.1), Math.cos(phi) * r);
       const nrm = new THREE.Vector3(Math.sin(phi), 0, Math.cos(phi)), k = .9 + .25 * ((i * 37) % 10) / 10;
       rod.push({ pos, nrm, esc: [k, k * .9, 1], giro: i });
-      cen.push({ pos: pos.clone().addScaledVector(nrm, .004), nrm, esc: [k, k * .85, 1], giro: i });
+      cen.push({ pos: pos.clone().addScaledVector(nrm, .03), nrm, esc: [k, k * .85, 1], giro: i });
     }
-    g.add(instancias(new THREE.CircleGeometry(.16, 20), toon("#e8233a", { brillo: 1 }), rod));
-    g.add(instancias(new THREE.CircleGeometry(.06, 14), toon("#ff9aa6"), cen));
+    // Rodajas con volumen (lentejas aplanadas), no discos planos
+    g.add(instancias(new THREE.SphereGeometry(.16, 20, 10).scale(1, 1, .22), toon("#e8233a", { brillo: .7 }), rod));
+    g.add(instancias(new THREE.SphereGeometry(.065, 14, 8).scale(1, 1, .25), toon("#ff9aa6", { brillo: .4 }), cen));
   });
   // Crema arriba con ondas
   const domo = new THREE.SphereGeometry(.85, 40, 16, 0, Math.PI * 2, 0, Math.PI / 2);
@@ -327,7 +349,7 @@ function vaso() {
     const st = new THREE.Mesh(new THREE.LatheGeometry(pts, 24, -fi / 2, fi), toonMapa(tex));
     st.renderOrder = 4; st.userData.sinContorno = true; g.add(st);
   }).catch(() => {});
-  contornear(g, .03);
+  contornear(g, .025);
   g.position.y = -.2;
   return envolver(g);
 }
@@ -356,7 +378,7 @@ async function texturaSticker(proporcion) {
 // Mini dona cubierta de chocolate con chispitas de colores
 function dona() {
   const g = new THREE.Group(), R = .62, rt = .3;
-  g.add(new THREE.Mesh(new THREE.TorusGeometry(R, rt, 20, 44), toon("#d9a066")));
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(R, rt, 20, 44), toon("#d9a066", { brillo: .3 })));
   // Cobertura: media dona por arriba con borde ondulado (chorreado)
   const U = 64, V = 14, rc = rt + .03, pos = [], idx = [];
   const borde = (u) => .32 + .12 * Math.sin(5 * u + .7) + .06 * Math.sin(11 * u);
@@ -376,7 +398,7 @@ function dona() {
   cg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
   cg.setIndex(idx);
   cg.computeVertexNormals();
-  g.add(new THREE.Mesh(cg, toon("#5a2e1c", { brillo: 1 })));
+  g.add(new THREE.Mesh(cg, toon("#5a2e1c", { brillo: .85 })));
   // Chispitas
   const rnd = azar(7);
   ["#ffffff", "#ff5fa2", "#ffd23f", "#4fc3f7", "#8bd450"].forEach((color) => {
@@ -391,7 +413,7 @@ function dona() {
     g.add(instancias(new THREE.CapsuleGeometry(.024, .085, 2, 6), toon(color, { brillo: .6 }), lista));
   });
   g.rotation.x = -1.05;
-  contornear(g, .03);
+  contornear(g, .025);
   return envolver(g);
 }
 
@@ -424,15 +446,15 @@ function cookie() {
     const pos = new THREE.Vector3(Math.cos(u) * r, y, Math.sin(u) * r);
     const nrm = new THREE.Vector3(pos.x, pos.y / .21, pos.z).normalize();
     const s = .75 + rnd() * .6;
-    chips.push({ pos: pos.addScaledVector(nrm, -.02), nrm, esc: [s, s, s * .7], giro: rnd() * 6 });
+    chips.push({ pos: pos.addScaledVector(nrm, -.02), nrm, esc: [s * (.8 + rnd() * .4), s * (.7 + rnd() * .3), s * .65], giro: rnd() * 6 });
   }
-  g.add(instancias(new THREE.DodecahedronGeometry(.1, 0), toon("#3b2416", { brillo: .7 }), chips));
+  g.add(instancias(new THREE.DodecahedronGeometry(.1, 0), toon("#3b2416", { brillo: .5 }), chips));
   // Relleno de chocolate que se asoma por una grieta
-  const relleno = new THREE.Mesh(new THREE.SphereGeometry(.34, 24, 12).scale(1.3, .32, .8), toon("#4a2616", { brillo: .35 }));
+  const relleno = new THREE.Mesh(new THREE.SphereGeometry(.34, 24, 12).scale(1.3, .32, .8), toon("#4a2616", { brillo: .6 }));
   relleno.position.set(.12, .4, .1); relleno.rotation.y = .5; relleno.userData.sinContorno = true;
   g.add(relleno);
   g.rotation.x = .55;
-  contornear(g, .03);
+  contornear(g, .025);
   return envolver(g);
 }
 
@@ -455,11 +477,11 @@ function galletas() {
       const pos = new THREE.Vector3(Math.cos(u) * r, .17 * Math.sqrt(Math.max(0, 1 - (r / .5) ** 2)), Math.sin(u) * r);
       lista.push({ pos, nrm: new THREE.Vector3(pos.x * .5, 1, pos.z * .5).normalize(), esc: [1, 1, .7], giro: rnd() * 6 });
     }
-    m.add(instancias(new THREE.DodecahedronGeometry(.055, 0), toon("#3b2416", { brillo: .7 }), lista));
+    m.add(instancias(new THREE.DodecahedronGeometry(.055, 1), toon("#3b2416", { brillo: .5 }), lista));
     g.add(m);
   });
   g.rotation.x = .35;
-  contornear(g, .03);
+  contornear(g, .025);
   return envolver(g);
 }
 
@@ -798,6 +820,7 @@ export function montar(escenario) {
   escenario.classList.add("is-listo");
   return {
     objs, cam, // para pruebas: posición de cada postre en pantalla
+    dibujar() { renderer.render(escena, cam); },
     destruir() {
       vivo = false;
       cancelAnimationFrame(raf);
