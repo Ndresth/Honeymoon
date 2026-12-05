@@ -36,6 +36,10 @@
       document.documentElement.classList.add("hm-modo-pronto");
       document.title = "Honeymoon · Muy pronto";
     }
+    // Efectos (efectos.js): el texto del inicio espera oculto hasta que GSAP lo anime
+    if (!document.documentElement.classList.contains("hm-modo-pronto") && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.classList.add("hm-fx-espera");
+    }
   </script>
 </head>
 <body>
@@ -163,6 +167,36 @@
             <h3>¿Jugamos? Juegos de Hony</h3>
             <p>Arma vasos de fresas con crema u hornea mini galletas antes de que el cliente pierda la paciencia.</p>
             <a class="btn btn-hm btn-hm-primary btn-sm" href="juego.html"><i class="bi bi-controller me-1" aria-hidden="true"></i>Jugar</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= ANTOJOS EN 3D (efectos.js + escena-3d.js) ================= -->
+    <section class="hm-section hm-3d" id="antojos-3d" aria-labelledby="titulo3d">
+      <div class="container">
+        <div class="row align-items-center g-4 g-lg-5">
+          <div class="col-lg-5 text-center text-lg-start">
+            <span class="hm-kicker">nuevo · en 3D</span>
+            <h2 class="hm-section-title" id="titulo3d">Juega con tus antojos</h2>
+            <p class="hm-section-sub">Agarra a Hony y a los postres, lánzalos y mira cómo vuelven a su puesto. Toca uno para verlo en el menú.</p>
+            <ul class="hm-3d-chips" aria-label="Ver en el menú">
+              <li><button type="button" class="hm-3d-chip" data-open="fresas-con-crema">Fresas con crema <i class="bi bi-arrow-right-short" aria-hidden="true"></i></button></li>
+              <li><button type="button" class="hm-3d-chip" data-open="mini-donas">Mini donas <i class="bi bi-arrow-right-short" aria-hidden="true"></i></button></li>
+              <li><button type="button" class="hm-3d-chip" data-open="cookie-new-york">Cookie New York <i class="bi bi-arrow-right-short" aria-hidden="true"></i></button></li>
+              <li><button type="button" class="hm-3d-chip" data-open="galletas">Galletas <i class="bi bi-arrow-right-short" aria-hidden="true"></i></button></li>
+            </ul>
+          </div>
+          <div class="col-lg-7">
+            <div class="hm-3d-stage" id="escena3d">
+              <p class="visually-hidden">Escena 3D decorativa: con el mouse o el dedo puedes arrastrar y lanzar a Hony y a los postres.</p>
+              <div class="hm-3d-poster" aria-hidden="true">
+                <img src="assets/img/logo-honeymoon.svg" alt="" width="456" height="393" loading="lazy">
+                <p>Cargando la escena 3D…</p>
+              </div>
+              <span class="hm-3d-pista" aria-hidden="true"><i class="bi bi-hand-index-thumb"></i> Arrastra y lanza</span>
+              <div class="hm-3d-ficha" aria-live="polite" hidden></div>
+            </div>
           </div>
         </div>
       </div>
@@ -469,5 +503,10 @@
   <script src="assets/js/illustrations.js"></script>
   <script src="assets/js/vaso.js"></script>
   <script src="assets/js/app.js"></script>
+  <!-- Animaciones: GSAP 3 (gratis con todos sus plugins) servido desde assets/vendor/gsap -->
+  <script src="assets/vendor/gsap/gsap.min.js" defer></script>
+  <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>
+  <script src="assets/vendor/gsap/SplitText.min.js" defer></script>
+  <script src="assets/js/efectos.js" defer></script>
 </body>
 </html>

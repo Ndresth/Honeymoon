@@ -21,11 +21,15 @@ assets/js/juego-galletas.js Juego "Galletas al horno"
 assets/js/juego-3d.js      Escenas 3D de los juegos (Three.js): cocina, vaso, bandeja y horno
 assets/vendor/three/       Three.js 0.170.0 (licencia MIT en LICENSE), solo lo carga juego.html
 assets/js/app.js           Lógica: menú, carrito, checkout y mensaje de WhatsApp
+assets/js/efectos.js       Animaciones con GSAP y carga de la sección 3D (ver "Efectos y 3D")
+assets/js/escena-3d.js     Sección "Juega con tus antojos": Hony y los postres en 3D (Three.js)
 assets/img/                Logo (SVG blanco), íconos, imagen para compartir y fotos de los productos (WebP)
+assets/img/rastro/         Miniaturas (264×330) de las fotos para el rastro detrás del mouse
 assets/vendor/             Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 (copias locales, licencia MIT)
+assets/vendor/gsap/        GSAP 3.15.1: gsap, ScrollTrigger y SplitText (licencia estándar gratuita en LICENSE.md)
 ```
 
-Bootstrap se sirve desde `assets/vendor/` en vez de un CDN: la página no depende de un tercero para funcionar y no se ejecuta código externo. Solo las fuentes vienen de Google Fonts.
+Bootstrap, GSAP y Three.js se sirven desde `assets/vendor/` en vez de un CDN: la página no depende de un tercero para funcionar y no se ejecuta código externo. Solo las fuentes vienen de Google Fonts (y el visor de Spline, únicamente si se configura una escena de Spline).
 
 ## WhatsApp y precios
 
@@ -78,6 +82,22 @@ Las ciudades de domicilio (`zonas`: hoy Barranquilla y Soledad), el horario (hoy
 Un producto con `armar` (hoy Fresas con crema) muestra en el detalle un vaso dibujado (`vaso.js`) que se llena capa por capa al abrir (`armar.receta`), crece al pasar de 9 a 12 onz y recibe cada topping que el cliente agrega (se dibuja con el `icono` del topping). En celulares altos se queda fijo arriba mientras se eligen los toppings. Al agregar al carrito, Hony salta en el aviso.
 
 Un enlace como `./#pedir=fresas-con-crema&tamano=12oz&t=f-chocoramo,f-oreo` abre ese producto ya armado (el tamaño y los toppings se validan con los límites del menú). Lo usa el juego.
+
+## Efectos y 3D
+
+`efectos.js` se carga con `defer` después de `app.js` y no toca el menú, el carrito ni el pedido.
+
+- **GSAP 3.15.1** (`assets/vendor/gsap/`; desde 2025 todos sus plugins son gratis, también para uso comercial):
+  - Inicio: entra el logo con rebote, el título aparece palabra por palabra (SplitText) y luego el texto, los botones y los beneficios. Al bajar, el logo se queda un poco atrás (parallax).
+  - Títulos de sección: se revelan letra por letra cuando llegan a la pantalla (SplitText + ScrollTrigger). Tarjetas del menú, pasos, horario y bloques entran con un deslizamiento suave. Solo se esconde lo que está más abajo de la pantalla al cargar, así nada se queda oculto.
+  - Cinta de productos: se mueve con GSAP y acelera y cambia de sentido según la velocidad del scroll.
+  - Barra de progreso de lectura arriba de la página.
+  - Solo con mouse (computador): tarjetas del menú que se inclinan en 3D con un brillo que sigue al cursor, botones magnéticos (inicio, juego y WhatsApp) y un rastro de fotos de los productos detrás del cursor en el inicio (`assets/img/rastro/`, se descargan la primera vez que el mouse pasa por ahí).
+  - Mientras carga GSAP, el texto del inicio espera oculto (clase `hm-fx-espera` en `<html>`); si el script fallara, aparece solo a los 2,5 s.
+  - Estos efectos de componentes "premium" (rastro de imágenes, inclinación con brillo, botones magnéticos, cinta con velocidad) están hechos a mano con GSAP: no se usa código de librerías de React como Skiper UI.
+- **Juega con tus antojos** (sección `#antojos-3d`, `escena-3d.js`): escena interactiva al estilo de Spline hecha con Three.js (el mismo de los juegos), en estilo caricatura con contorno ciruela. Hony y los postres (vaso de fresas con crema con su sticker, fresa, mini dona de chocolate con chispitas, cookie New York y galletas mini) flotan; se pueden agarrar con el mouse o el dedo y lanzar: vuelven a su puesto con rebote y chocan entre ellos. Arrastrar el fondo gira la escena; Hony mira hacia el mouse. Tocar un postre lo hace saltar y muestra una ficha con "Ver en el menú" (abre el producto). Los botones de la izquierda abren cada producto y hacen saltar su postre. La escena se descarga solo cuando la sección se acerca a la pantalla, se pausa fuera de la vista y si el navegador no tiene WebGL 2 queda el logo con un aviso. En celular el lienzo deja pasar el scroll vertical.
+- **Escena de Spline (opcional)**: para usar una escena propia hecha en [spline.design](https://spline.design), en el editor ve a Export → Code → Web Content, copia la URL que termina en `.splinecode` y pégala en `config.js` → `spline.escena`. Entonces la sección muestra esa escena con el visor oficial de Spline (se descarga de unpkg.com) en vez de la de Three.js; si el visor no carga, vuelve a la de Three.js. Para que los objetos se puedan arrastrar, agrégales en Spline el evento "Drag".
+- **Reducir movimiento**: si el teléfono o computador tiene activado "reducir movimiento", no hay animaciones de GSAP y la escena 3D queda quieta (solo se mueve cuando la tocas). En modo "Muy pronto" no se carga nada de esto.
 
 ## Juegos de Hony
 

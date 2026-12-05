@@ -54,5 +54,14 @@ window.HM_CONFIG = {
   metodosPago: ["Efectivo", "Nequi", "Daviplata", "Transferencia Bancolombia"],
 
   // Días de anticipación para productos por encargo (hoy ningún producto del menú lo es).
-  diasEncargo: 2
+  diasEncargo: 2,
+
+  // Sección "Juega con tus antojos" en 3D. Por defecto usa la escena propia (Three.js).
+  // Para mostrar una escena hecha en Spline (spline.design): en el editor, Export → Code →
+  // Web Content, copia la URL que termina en .splinecode y pégala en "escena".
+  // Ojo: el visor de Spline se descarga de unpkg.com (código externo) solo si "escena" tiene URL.
+  spline: {
+    escena: "",
+    visor: "https://unpkg.com/@splinetool/viewer@2.0.183/build/spline-viewer.js"
+  }
 };
