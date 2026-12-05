@@ -1043,6 +1043,110 @@ svg.is-crece { transform-origin: 50% 100%; animation: hm-crece .45s cubic-bezier
   #productoAgregar { --bs-btn-padding-x: .75rem; --bs-btn-font-size: .875rem; }
 }
 
+/* ---------- Antojos en 3D (escena-3d.js) ---------- */
+.hm-3d {
+  position: relative; overflow: hidden; color: #fff;
+  background: radial-gradient(110% 80% at 85% 0%, #7a3874 0%, var(--hm-plum) 52%, var(--hm-plum-deep) 100%);
+}
+.hm-3d::before { /* ondas del menú impreso, muy suaves */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .12;
+  background-image: var(--hm-waves); background-size: 360px 150px;
+}
+.hm-3d > .container { position: relative; }
+.hm-3d .hm-kicker { background: var(--hm-lilac); color: var(--hm-plum); }
+.hm-3d .hm-section-title { color: #fff; }
+.hm-3d .hm-section-sub { color: #f1e1ef; }
+@media (min-width: 992px) { .hm-3d .hm-section-sub { margin-inline: 0; } }
+.hm-3d-chips { list-style: none; padding: 0; margin: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; }
+@media (min-width: 992px) { .hm-3d-chips { justify-content: flex-start; } }
+.hm-3d-chip {
+  display: inline-flex; align-items: center; gap: .2rem; border: 2px solid rgba(255, 255, 255, .55); border-radius: 999px;
+  background: rgba(255, 255, 255, .08); color: #fff; padding: .45rem .7rem .45rem 1rem;
+  font-family: var(--hm-font-display); font-weight: 800; font-size: .85rem; transition: background .15s, color .15s, border-color .15s;
+}
+.hm-3d-chip:hover, .hm-3d-chip:focus-visible { background: #fff; color: var(--hm-plum); border-color: #fff; }
+.hm-3d-chip:focus-visible { outline: 3px solid var(--hm-lilac); outline-offset: 3px; }
+.hm-3d-chip i { font-size: 1.2rem; line-height: 1; }
+
+.hm-3d-stage {
+  position: relative; aspect-ratio: 4 / 3; border-radius: 32px; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(circle at 50% 40%, rgba(255, 255, 255, .85) 0%, rgba(255, 255, 255, 0) 55%),
+    radial-gradient(circle at 50% 120%, #b77fb2 0%, rgba(183, 127, 178, 0) 60%),
+    linear-gradient(180deg, #f1e1ef 0%, #dcb7d8 100%);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, .22), 0 34px 60px -30px rgba(0, 0, 0, .65);
+  touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.hm-3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; z-index: 1; }
+.hm-3d-stage.is-arrastrando .hm-3d-canvas { cursor: grabbing; }
+.hm-3d-spline { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+.hm-3d-poster {
+  position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: .9rem;
+  color: var(--hm-plum); text-align: center; padding: 1.5rem; transition: opacity .5s ease, visibility .5s;
+}
+.hm-3d-poster img { width: 40%; max-width: 230px; height: auto; filter: drop-shadow(0 6px 0 rgba(74, 31, 72, .3)); animation: hm-float 6s ease-in-out infinite; }
+.hm-3d-poster p { margin: 0; font-family: var(--hm-font-display); font-weight: 800; }
+.hm-3d-stage.is-listo .hm-3d-poster { opacity: 0; visibility: hidden; }
+.hm-3d-pista {
+  position: absolute; left: 1rem; top: 1rem; z-index: 2; pointer-events: none;
+  display: inline-flex; align-items: center; gap: .4rem; background: #fff; color: var(--hm-plum); border-radius: 999px;
+  padding: .35rem .8rem; font-family: var(--hm-font-display); font-weight: 800; font-size: .78rem; box-shadow: 0 3px 0 var(--hm-plum);
+  opacity: 0; transition: opacity .4s ease;
+}
+.hm-3d-pista i { display: inline-block; animation: hm-pista 1.8s ease-in-out infinite; }
+.hm-3d-stage.is-listo:not(.is-spline) .hm-3d-pista { opacity: 1; }
+.hm-3d-stage.is-listo.is-tocado:not(.is-spline) .hm-3d-pista { opacity: 0; }
+@keyframes hm-pista { 0%, 100% { transform: translateX(0) rotate(0); } 50% { transform: translateX(6px) rotate(12deg); } }
+.hm-3d-ficha {
+  position: absolute; left: 50%; bottom: 1rem; z-index: 3; width: min(92%, 25rem);
+  display: flex; align-items: center; justify-content: space-between; gap: .8rem;
+  background: #fff; color: var(--hm-plum); border: var(--hm-border); border-radius: 18px; box-shadow: var(--hm-shadow);
+  padding: .7rem .8rem .7rem 1rem; transform: translate(-50%, 14px); opacity: 0; transition: transform .25s ease, opacity .25s ease;
+}
+.hm-3d-ficha.is-on { transform: translate(-50%, 0); opacity: 1; }
+.hm-3d-ficha strong { display: block; font-family: var(--hm-font-display); font-weight: 900; line-height: 1.15; }
+.hm-3d-ficha span { display: block; font-size: .82rem; color: var(--hm-plum-soft); line-height: 1.3; }
+.hm-3d-ficha .btn { flex-shrink: 0; white-space: nowrap; }
+.hm-3d-stage.is-sin-3d .hm-3d-poster img { animation: none; }
+@media (max-width: 575.98px) {
+  .hm-3d-stage { aspect-ratio: 4 / 5; border-radius: 26px; }
+  .hm-3d-chip { font-size: .8rem; }
+}
+
+/* ---------- Efectos con GSAP (efectos.js) ---------- */
+/* Mientras carga GSAP, el inicio espera oculto. Si el script fallara, igual aparece a los 2,5 s. */
+.hm-fx-espera .hm-hero .hm-eyebrow, .hm-fx-espera .hm-hero h1, .hm-fx-espera .hm-hero .lead,
+.hm-fx-espera .hm-hero .btn-hm, .hm-fx-espera .hm-hero .hm-perks li, .hm-fx-espera .hm-hero-art {
+  opacity: 0; animation: hm-fx-seguro 0s 2.5s forwards;
+}
+@keyframes hm-fx-seguro { to { opacity: 1; } }
+.hm-hero > .container { position: relative; z-index: 1; }
+.hm-palabra { will-change: transform; }
+/* La cinta la mueve GSAP (acelera con el scroll) */
+.hm-fx-cinta .hm-ribbon-track { animation: none; will-change: transform; }
+/* Rastro de fotos detrás del mouse en el inicio */
+.hm-rastro { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hm-rastro img {
+  position: absolute; left: 0; top: 0; width: 132px; height: 165px; object-fit: cover; border-radius: 18px;
+  border: 3px solid #fff; box-shadow: 0 6px 0 var(--hm-plum), 0 18px 30px -12px rgba(74, 31, 72, .5);
+  opacity: 0; visibility: hidden; will-change: transform;
+}
+/* Barra de progreso de lectura */
+.hm-progreso {
+  position: fixed; top: 0; left: 0; right: 0; height: 4px; z-index: 1031; pointer-events: none;
+  background: linear-gradient(90deg, var(--hm-lilac), var(--hm-lilac-deep), var(--hm-plum));
+  transform: scaleX(0); transform-origin: 0 50%;
+}
+/* Tarjetas del menú: inclinación 3D con brillo que sigue al mouse */
+.hm-fx-tilt .hm-card { position: relative; --brillo: 0; transition: box-shadow .2s ease; }
+.hm-fx-tilt .hm-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(circle at var(--brillo-x, 50%) var(--brillo-y, 30%), rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 45%);
+  opacity: var(--brillo); mix-blend-mode: soft-light;
+}
+/* Botones magnéticos: "translate" se suma al transform del botón sin pisarlo */
+.hm-iman { translate: var(--iman-x, 0px) var(--iman-y, 0px); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
