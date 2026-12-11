@@ -2,6 +2,19 @@
    Honeymoon · Estilos
    Branding lila: lila del logo, blanco y ciruela para textos y contornos.
    ========================================================= */
+/* Fuentes servidas desde el propio sitio (antes venían de Google Fonts y frenaban el primer pintado).
+   Montserrat y Nunito variables, solo caracteres latinos (español completo). Licencia: assets/fonts/OFL.txt */
+@font-face {
+  font-family: "Montserrat"; font-style: normal; font-weight: 100 900; font-display: swap;
+  src: url("../fonts/montserrat-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Nunito"; font-style: normal; font-weight: 200 1000; font-display: swap;
+  src: url("../fonts/nunito-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 :root {
   --hm-lilac: #c48ebf;        /* color de marca (fondo del logo) */
   --hm-lilac-dark: #b77fb2;
@@ -1116,9 +1129,11 @@ svg.is-crece { transform-origin: 50% 100%; animation: hm-crece .45s cubic-bezier
 /* ---------- Efectos con GSAP (efectos.js) ---------- */
 /* Mientras carga GSAP, el inicio espera oculto. Si el script fallara, igual aparece a los 2,5 s. */
 .hm-fx-espera .hm-hero .hm-eyebrow, .hm-fx-espera .hm-hero h1, .hm-fx-espera .hm-hero .lead,
-.hm-fx-espera .hm-hero .btn-hm, .hm-fx-espera .hm-hero .hm-perks li, .hm-fx-espera .hm-hero-art {
+.hm-fx-espera .hm-hero .btn-hm, .hm-fx-espera .hm-hero .hm-perks li, .hm-fx-espera .hm-hero .hm-sticker {
   opacity: 0; animation: hm-fx-seguro 0s 2.5s forwards;
 }
+/* El logo NO espera: es lo más grande del inicio (LCP) y debe verse desde el primer pintado.
+   GSAP solo le da un rebote cuando carga. */
 @keyframes hm-fx-seguro { to { opacity: 1; } }
 .hm-hero > .container { position: relative; z-index: 1; }
 .hm-palabra { will-change: transform; }
@@ -1150,3 +1165,51 @@ svg.is-crece { transform-origin: 50% 100%; animation: hm-crece .45s cubic-bezier
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+/* ICONOS:INICIO · generado por herramientas/iconos.py, no editar a mano.
+   Bootstrap Icons v1.11.3 (MIT, https://icons.getbootstrap.com): 42 íconos de ~2.000 */
+@font-face{font-display:block;font-family:bootstrap-icons;src:url("../vendor/bootstrap-icons/fonts/bootstrap-icons-hm-1c622620.woff2") format("woff2")}
+.bi::before,[class*=" bi-"]::before,[class^=bi-]::before{display:inline-block;font-family:bootstrap-icons!important;font-style:normal;font-weight:400!important;font-variant:normal;text-transform:none;line-height:1;vertical-align:-.125em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.bi-arrow-down-circle::before{content:"\f119"}
+.bi-arrow-left::before{content:"\f12f"}
+.bi-arrow-repeat::before{content:"\f130"}
+.bi-arrow-right::before{content:"\f138"}
+.bi-arrow-right-short::before{content:"\f135"}
+.bi-bag-check-fill::before{content:"\f170"}
+.bi-bag-heart-fill::before{content:"\f704"}
+.bi-bicycle::before{content:"\f18d"}
+.bi-calendar-heart::before{content:"\f710"}
+.bi-camera::before{content:"\f220"}
+.bi-check-circle-fill::before{content:"\f26a"}
+.bi-clock::before{content:"\f293"}
+.bi-cone-striped::before{content:"\f2d2"}
+.bi-controller::before{content:"\f2d4"}
+.bi-dash-lg::before{content:"\f63b"}
+.bi-facebook::before{content:"\f344"}
+.bi-fire::before{content:"\f7f6"}
+.bi-geo-alt-fill::before{content:"\f3e7"}
+.bi-grid::before{content:"\f3fc"}
+.bi-hand-index-thumb::before{content:"\f402"}
+.bi-heart::before{content:"\f417"}
+.bi-heart-fill::before{content:"\f415"}
+.bi-hourglass-split::before{content:"\f41f"}
+.bi-info-circle::before{content:"\f431"}
+.bi-instagram::before{content:"\f437"}
+.bi-pinterest::before{content:"\f663"}
+.bi-play-fill::before{content:"\f4f4"}
+.bi-plus-lg::before{content:"\f64d"}
+.bi-shield-check::before{content:"\f52f"}
+.bi-shop::before{content:"\f543"}
+.bi-star-fill::before{content:"\f586"}
+.bi-stars::before{content:"\f589"}
+.bi-threads::before{content:"\f8d9"}
+.bi-tiktok::before{content:"\f6cc"}
+.bi-trash3::before{content:"\f78b"}
+.bi-trophy-fill::before{content:"\f5e6"}
+.bi-twitter-x::before{content:"\f8db"}
+.bi-volume-mute-fill::before{content:"\f60c"}
+.bi-volume-up-fill::before{content:"\f610"}
+.bi-wallet2::before{content:"\f615"}
+.bi-whatsapp::before{content:"\f618"}
+.bi-youtube::before{content:"\f62b"}
+/* ICONOS:FIN */
