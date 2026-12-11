@@ -119,7 +119,7 @@
       defaults: { ease: "power3.out" },
       onComplete: () => { partido.revert(); gsap.set(h1, { clearProps: "all" }); }
     });
-    tl.from(".hm-hero-art", { scale: .6, rotate: -8, autoAlpha: 0, duration: 1.1, ease: "elastic.out(1, .65)" }, 0)
+    tl.from(".hm-hero-art", { scale: .9, rotate: -5, duration: 1.1, ease: "elastic.out(1, .5)" }, 0) // ya visible: solo rebota
       .from(".hm-hero .hm-sticker", { scale: 0, autoAlpha: 0, duration: .6, stagger: .15, ease: "back.out(2.4)" }, .35)
       .from(".hm-hero .hm-eyebrow", { y: -16, autoAlpha: 0, duration: .5 }, .05)
       .from(partido.words, { yPercent: 70, rotate: 7, autoAlpha: 0, duration: .7, stagger: .055, ease: "back.out(1.7)", transformOrigin: "0% 100%" }, .15)

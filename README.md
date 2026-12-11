@@ -25,11 +25,13 @@ assets/js/efectos.js       Animaciones con GSAP y carga de la sección 3D (ver "
 assets/js/escena-3d.js     Sección "Juega con tus antojos": Hony y los postres en 3D (Three.js)
 assets/img/                Logo (SVG blanco), íconos, imagen para compartir y fotos de los productos (WebP)
 assets/img/rastro/         Miniaturas (264×330) de las fotos para el rastro detrás del mouse
+assets/fonts/              Montserrat y Nunito (variables, solo latín; licencia OFL en OFL.txt)
 assets/vendor/             Bootstrap 5.3.3 y Bootstrap Icons 1.11.3 (copias locales, licencia MIT)
+herramientas/              Scripts de mantenimiento: iconos.py y fotos.py (ver "Rendimiento")
 assets/vendor/gsap/        GSAP 3.15.1: gsap, ScrollTrigger y SplitText (licencia estándar gratuita en LICENSE.md)
 ```
 
-Bootstrap, GSAP y Three.js se sirven desde `assets/vendor/` en vez de un CDN: la página no depende de un tercero para funcionar y no se ejecuta código externo. Solo las fuentes vienen de Google Fonts (y el visor de Spline, únicamente si se configura una escena de Spline).
+Bootstrap, GSAP, Three.js y las fuentes se sirven desde el propio sitio en vez de un CDN: la página no depende de un tercero para funcionar y no se ejecuta código externo (solo el visor de Spline, únicamente si se configura una escena de Spline).
 
 ## WhatsApp y precios
 
@@ -126,6 +128,16 @@ En `config.js`, `mantenimiento: true` muestra solo la pantalla "Estamos endulzan
 2. El carrito se guarda en el navegador (`localStorage`), así no se pierde si recarga la página.
 3. En "Finalizar pedido" llena nombre, celular, dirección, barrio, ciudad, fecha de entrega y método de pago. Si el carrito tiene productos por encargo, la fecha es obligatoria y no deja elegir antes de `diasEncargo` días ni días cerrados.
 4. Se abre `https://wa.me/<número>?text=...` con el pedido formateado: código de pedido, datos del cliente, fecha, productos con tamaño/topping/adiciones/notas, subtotal, total (sin domicilio, que queda "por confirmar") y forma de pago.
+
+## Rendimiento
+
+Medido con Lighthouse en celular (el mismo método de PageSpeed Insights):
+
+- **Fuentes propias** (`assets/fonts/`): Montserrat y Nunito se sirven desde el sitio y se precargan en el `<head>`, sin esperar el CSS de Google Fonts.
+- **Íconos recortados**: de Bootstrap Icons solo van los que usa el sitio (fuente de 4 KB en vez de 130 KB y unas reglas dentro de `styles.css` en vez de un CSS de 85 KB). Si agregas un ícono nuevo (`class="bi bi-algo"`), corre `python3 herramientas/iconos.py` (necesita `pip install fonttools brotli`). Si no, el ícono sale en blanco. Si el ícono se arma con una variable (como las redes de `config.js`), agrégalo a `EXTRA` en ese script; ya incluye Facebook, YouTube, X, Threads y Pinterest.
+- **Fotos livianas**: cada foto de producto tiene versiones de 480 y 800 px (`nombre-480.webp`, `nombre-800.webp`) y el navegador baja la que necesita la pantalla. Si agregas o cambias una foto en `assets/img/`, corre `python3 herramientas/fotos.py` (necesita `pip install pillow`). Una foto sin versiones igual se ve, solo que pesa más.
+- **El logo del inicio se ve desde el primer momento** (es lo más grande de la pantalla, el LCP). GSAP solo le da un rebote al cargar.
+- **Scripts con `defer`**: se descargan sin frenar el primer pintado y se ejecutan en el mismo orden.
 
 ## Ver en local
 

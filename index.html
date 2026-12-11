@@ -23,11 +23,10 @@
   <link rel="icon" type="image/png" sizes="192x192" href="assets/img/icono-192.png">
   <link rel="apple-touch-icon" href="assets/img/icono-180.png">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800;900&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <!-- Fuentes propias: se piden de una vez para que el texto salga con su letra sin esperar el CSS -->
+  <link rel="preload" href="assets/fonts/montserrat-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/nunito-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link href="assets/vendor/bootstrap/bootstrap.min.css" rel="stylesheet">
-  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.min.css" rel="stylesheet">
   <link href="assets/css/styles.css" rel="stylesheet">
   <script src="assets/js/config.js"></script>
   <script>
@@ -134,7 +133,7 @@
               <i class="bi bi-heart hm-doodle d1" aria-hidden="true"></i>
               <i class="bi bi-stars hm-doodle d2" aria-hidden="true"></i>
               <i class="bi bi-star-fill hm-doodle d3" aria-hidden="true"></i>
-              <img class="hm-logo-big" src="assets/img/logo-honeymoon.svg" alt="Logo de Honeymoon: Hony, el honguito, asomado sobre la palabra honeymoon" width="456" height="393">
+              <img class="hm-logo-big" src="assets/img/logo-honeymoon.svg" fetchpriority="high" alt="Logo de Honeymoon: Hony, el honguito, asomado sobre la palabra honeymoon" width="456" height="393">
             </div>
           </div>
         </div>
@@ -498,11 +497,12 @@
     </div>
   </div>
 
-  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js"></script>
-  <script src="assets/js/menu.js"></script>
-  <script src="assets/js/illustrations.js"></script>
-  <script src="assets/js/vaso.js"></script>
-  <script src="assets/js/app.js"></script>
+  <!-- defer: se descargan sin frenar el primer pintado y se ejecutan en este mismo orden -->
+  <script src="assets/vendor/bootstrap/bootstrap.bundle.min.js" defer></script>
+  <script src="assets/js/menu.js" defer></script>
+  <script src="assets/js/illustrations.js" defer></script>
+  <script src="assets/js/vaso.js" defer></script>
+  <script src="assets/js/app.js" defer></script>
   <!-- Animaciones: GSAP 3 (gratis con todos sus plugins) servido desde assets/vendor/gsap -->
   <script src="assets/vendor/gsap/gsap.min.js" defer></script>
   <script src="assets/vendor/gsap/ScrollTrigger.min.js" defer></script>

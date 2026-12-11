@@ -128,11 +128,39 @@
     if (p.imagen) return conFotos(p, p.fotoNota || (p.fotoReferencia ? "Foto de referencia" : ""));
     return { ilustracion: ilustracionDe(p, opcion) };
   }
-  function media(p, opcion, tamano, n = 0) {
+  // Versiones livianas de cada foto (480 y 800 px): el navegador baja solo la que necesita la pantalla
+  /* FOTOS:INICIO · generado por herramientas/fotos.py, no editar a mano. Anchos en px; el último es la original */
+  const ANCHOS_FOTO = {"assets/img/cookie-new-york-relleno.webp": [480, 900], "assets/img/cookie-new-york.webp": [480, 800, 1086], "assets/img/fresas-12onz.webp": [480, 800, 1200], "assets/img/fresas-9onz.webp": [480, 800, 1086], "assets/img/galletas-mini.webp": [480, 800, 1200], "assets/img/mini-donas-x4.webp": [480, 800, 1206], "assets/img/mini-donas.webp": [480, 800, 1200], "assets/img/pave-klim.webp": [480, 800, 1200], "assets/img/pave-milo.webp": [480, 800, 1200], "assets/img/pave-oreo-arriba.webp": [480, 800, 1200], "assets/img/pave-oreo.webp": [480, 800, 1200]};
+  /* FOTOS:FIN */
+  // Ancho con que se ve cada foto según la pantalla (para que el navegador elija la versión)
+  const TAM_FOTO = {
+    tarjeta: "(max-width: 575.98px) 92vw, (max-width: 991.98px) 46vw, 410px",
+    destacada: "(max-width: 991.98px) 92vw, 560px",
+    detalle: "(max-width: 575.98px) 280px, (max-width: 991.98px) 470px, 250px",
+    mini: "72px"
+  };
+  // "foto-480.webp 480w, foto-800.webp 800w, foto.webp 1200w" (vacío si la foto no tiene versiones)
+  function listaSrcset(url) {
+    const anchos = ANCHOS_FOTO[url];
+    if (!anchos) return "";
+    const base = url.replace(/\.webp$/, "");
+    return anchos.map((w, i) => `${i === anchos.length - 1 ? url : `${base}-${w}.webp`} ${w}w`).join(", ");
+  }
+  function atributosFoto(url, sizes) {
+    const lista = listaSrcset(url);
+    return lista ? ` srcset="${esc(lista)}" sizes="${sizes}"` : "";
+  }
+  // Precarga en segundo plano la misma versión que se va a mostrar en el detalle
+  function precargarFoto(url) {
+    const img = new Image(), lista = listaSrcset(url);
+    if (lista) { img.sizes = TAM_FOTO.detalle; img.srcset = lista; }
+    img.src = url;
+  }
+  function media(p, opcion, tamano, n = 0, sizes = TAM_FOTO.tarjeta) {
     const v = imagenDe(p, opcion, tamano);
     if (!v.imagen) return window.HM_ILUSTRACION(v.ilustracion);
     const f = v.fotos[n] || v.fotos[0];
-    return `<img src="${esc(f.imagen)}" alt="" loading="lazy"${f.pos ? ` style="object-position:${esc(f.pos)}"` : ""}>`;
+    return `<img src="${esc(f.imagen)}"${atributosFoto(f.imagen, sizes)} alt="" loading="lazy"${f.pos ? ` style="object-position:${esc(f.pos)}"` : ""}>`;
   }
   // Miniaturas para cambiar de foto en el detalle (solo si hay más de una)
   function miniaturas(p, opcion, tamano, n = 0) {
@@ -140,7 +168,7 @@
     if (!v.fotos || v.fotos.length < 2) return "";
     return `<div class="hm-fotos" role="group" aria-label="Fotos del producto">${v.fotos.map((f, i) => `
       <button type="button" class="hm-foto-mini${i === n ? " is-on" : ""}" data-foto="${i}" aria-label="Foto ${i + 1} de ${v.fotos.length}" aria-pressed="${i === n}">
-        <img src="${esc(f.imagen)}" alt=""${f.pos ? ` style="object-position:${esc(f.pos)}"` : ""}>
+        <img src="${esc(f.imagen)}"${atributosFoto(f.imagen, TAM_FOTO.mini)} alt=""${f.pos ? ` style="object-position:${esc(f.pos)}"` : ""}>
       </button>`).join("")}</div>`;
   }
   function etiquetaFoto(p, opcion, tamano) {
@@ -344,7 +372,7 @@
       const meta = [d.tamano, d.opcion, d.adic.length ? "+ " + d.adic.join(", ") : ""].filter(Boolean).join(" · ");
       return `
         <div class="hm-cart-item">
-          <div class="hm-cart-thumb" style="background:${fondo(d.p, it.opcion)}">${media(d.p, it.opcion, it.tamano)}</div>
+          <div class="hm-cart-thumb" style="background:${fondo(d.p, it.opcion)}">${media(d.p, it.opcion, it.tamano, 0, TAM_FOTO.mini)}</div>
           <div class="flex-grow-1 min-w-0">
             <div class="d-flex justify-content-between gap-2">
               <div class="hm-cart-name">${esc(nombreLargo(d.p))}</div>
@@ -465,7 +493,7 @@
       <div class="col${p.destacado ? " hm-col-destacado" : ""}">
         <div class="hm-card${p.destacado ? " is-featured" : ""}${ok ? "" : " is-disabled"}" ${ok ? `tabindex="0" role="button" data-open="${p.id}" aria-label="Personalizar ${esc(nombreLargo(p))}, ${esc(detalle)}"` : `aria-disabled="true"`}>
           <div class="hm-card-media" style="background:${fondo(p)}">
-            ${media(p)}${etiquetaFoto(p)}
+            ${media(p, undefined, undefined, 0, p.destacado ? TAM_FOTO.destacada : TAM_FOTO.tarjeta)}${etiquetaFoto(p)}
             ${p.etiqueta ? `<span class="hm-tag${ok ? "" : " is-soon"}">${esc(p.etiqueta)}</span>` : ""}
           </div>
           <div class="hm-card-body">
@@ -580,8 +608,8 @@
 
     pintarMedia();
     // Precarga las fotos de los otros tamaños: al cambiar de tamaño la foto cambia sin espera
-    p.tamanos.forEach((t) => { if (t.imagen) new Image().src = t.imagen; });
-    if (p.eleccion) p.eleccion.opciones.forEach((o) => [o.imagen].concat((o.galeria || []).map((g) => g.imagen)).forEach((src) => { if (src) new Image().src = src; }));
+    p.tamanos.forEach((t) => { if (t.imagen) precargarFoto(t.imagen); });
+    if (p.eleccion) p.eleccion.opciones.forEach((o) => [o.imagen].concat((o.galeria || []).map((g) => g.imagen)).forEach((src) => { if (src) precargarFoto(src); }));
     pintarToppings();
     pintarVaso();
     $("#productoNota").value = "";
@@ -620,7 +648,7 @@
     const tamano = (form.querySelector('input[name="tamano"]:checked') || form.querySelector('input[name="tamano"]') || {}).value;
     const m = $("#productoMedia");
     m.style.background = fondo(actual, opcion);
-    m.innerHTML = media(actual, opcion, tamano, n) + etiquetaFoto(actual, opcion, tamano) + miniaturas(actual, opcion, tamano, n);
+    m.innerHTML = media(actual, opcion, tamano, n, TAM_FOTO.detalle) + etiquetaFoto(actual, opcion, tamano) + miniaturas(actual, opcion, tamano, n);
   }
 
   // Texto con los límites del grupo, armado desde menu.js
