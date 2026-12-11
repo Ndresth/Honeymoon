@@ -145,9 +145,19 @@
     capa.className = "hm-rastro";
     capa.setAttribute("aria-hidden", "true");
     zona.prepend(capa);
+    // Zona del logo (con sus stickers): ahí no salen fotos, ni una foto que nazca afuera alcanza a tocarlo
+    const arte = $(".hm-hero-art", zona), logo = arte && $(".hm-logo-big", arte);
+    const MX = 90, MY = 100; // media foto ya girada (132×165 px con ±14°)
+    function cercaDelLogo(cx, cy) {
+      if (!arte) return false;
+      const a = arte.getBoundingClientRect(), l = logo ? logo.getBoundingClientRect() : a;
+      return cx > Math.min(a.left, l.left) - MX && cx < Math.max(a.right, l.right) + MX &&
+        cy > Math.min(a.top, l.top) - MY && cy < Math.max(a.bottom, l.bottom) + MY;
+    }
     let imgs = null, i = 0, z = 1, ultimo = null;
     zona.addEventListener("pointermove", (e) => {
       if (e.pointerType !== "mouse" || innerWidth < 992) return;
+      if (cercaDelLogo(e.clientX, e.clientY)) { ultimo = null; return; }
       if (!imgs) { // las fotos se piden la primera vez que el mouse pasa por aquí
         imgs = fotos.map((n) => {
           const img = new Image();
